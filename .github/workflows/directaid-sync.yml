@@ -1,0 +1,39 @@
+# Keeps Direct Aid (العون المباشر) projects in the Madar catalog current: renders the public store pages in
+# headless Chromium and posts the snapshot to the sync-catalog edge function. A failed run makes GitHub email the
+# repository owner; each run is also logged in Supabase (sync_runs, sync_health view).
+name: Direct Aid catalog sync
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: directaid-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # GitHub-signed token that sync-catalog accepts as proof the snapshot comes from this workflow
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04 # Playwright 1.58 browsers are built for 24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/directaid
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        working-directory: scripts/directaid
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Render and ingest
+        working-directory: scripts/directaid
+        env:
+          INGEST_URL: https://pchriepvibmbzxvhglkn.supabase.co/functions/v1/sync-catalog
+        run: node scrape.mjs
