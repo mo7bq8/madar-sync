@@ -4,7 +4,7 @@
 // them, so the edge function (plain fetch) cannot read them. This script renders the public category pages in
 // headless Chromium, the way any visitor's browser does, reads every project card (link, title, goal, raised,
 // open or closed), and posts the snapshot to sync-catalog, which verifies each project against its own page
-// and updates the catalog. Run by .github/workflows/directaid-sync.yml every 6 hours.
+// and updates the catalog. Run by .github/workflows/directaid-sync.yml once a day.
 //
 // Env: INGEST_URL (sync-catalog endpoint). Auth is the job's GitHub OIDC token (ACTIONS_ID_TOKEN_REQUEST_*, from
 // `permissions: id-token: write`), which sync-catalog checks is this repository's workflow. DRY_RUN=1 prints instead.
