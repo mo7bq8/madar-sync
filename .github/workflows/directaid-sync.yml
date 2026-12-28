@@ -1,14 +1,11 @@
 # Keeps Direct Aid (العون المباشر) projects in the Madar catalog current: reads their public project pages and posts
 # the snapshot to the sync-catalog edge function. A failed run makes GitHub email the repository owner; each run is
 # also logged in Supabase (sync_runs, sync_health view).
-#
-# Manual only: direct-aid.org answers the job with "I'm not a robot" (HTTP 403, checked 2026-12-28). Once Direct Aid
-# allows it, run it by hand, check the result, then add the daily schedule back:
-#   schedule:
-#     - cron: "17 3 * * *" # once a day, 06:17 Kuwait
 name: Direct Aid catalog sync
 
 on:
+  schedule:
+    - cron: "17 3 * * *" # once a day, 06:17 Kuwait
   workflow_dispatch:
 
 concurrency:
