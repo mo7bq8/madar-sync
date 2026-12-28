@@ -1,11 +1,14 @@
-# Keeps Direct Aid (العون المباشر) projects in the Madar catalog current: renders the public store pages in
-# headless Chromium and posts the snapshot to the sync-catalog edge function. A failed run makes GitHub email the
-# repository owner; each run is also logged in Supabase (sync_runs, sync_health view).
+# Keeps Direct Aid (العون المباشر) projects in the Madar catalog current: reads their public project pages and posts
+# the snapshot to the sync-catalog edge function. A failed run makes GitHub email the repository owner; each run is
+# also logged in Supabase (sync_runs, sync_health view).
+#
+# Manual only: direct-aid.org answers the job with "I'm not a robot" (HTTP 403, checked 2026-12-28). Once Direct Aid
+# allows it, run it by hand, check the result, then add the daily schedule back:
+#   schedule:
+#     - cron: "17 3 * * *" # once a day, 06:17 Kuwait
 name: Direct Aid catalog sync
 
 on:
-  schedule:
-    - cron: "17 3 * * *" # once a day (06:17 Kuwait): direct-aid.org has answered 403 since 2026-12-22
   workflow_dispatch:
 
 concurrency:
@@ -18,8 +21,8 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-24.04 # Playwright 1.58 browsers are built for 24.04
-    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,13 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
-        working-directory: scripts/directaid
-        run: |
-          npm install --no-save --no-audit --no-fund playwright@1.58.2
-          npx playwright install --with-deps chromium
-      - name: Render and ingest
-        working-directory: scripts/directaid
+      - name: Read and ingest
         env:
           INGEST_URL: https://pchriepvibmbzxvhglkn.supabase.co/functions/v1/sync-catalog
-        run: node scrape.mjs
+        run: node scripts/directaid/scrape.mjs
